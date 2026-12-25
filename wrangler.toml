@@ -1,0 +1,7 @@
+name = "onemin-apply"
+compatibility_date = "2026-12-26"
+pages_build_output_dir = "."
+
+# [[kv_namespaces]]
+# binding = "LINK_MAP"
+# id = "YOUR_KV_NAMESPACE_ID"
