@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>중복 대조 리스트 · onemin-apply</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Pretendard", sans-serif; margin: 0; padding: 16px; background: #f6f7f9; color: #191f28; }
+  .wrap { max-width: 960px; margin: 0 auto; }
+  h1 { font-size: 20px; margin: 0 0 6px; }
+  .meta { font-size: 13px; color: #6b7684; margin-bottom: 12px; }
+  .bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  input { flex: 1; min-width: 200px; padding: 10px 12px; border: 1px solid #d1d6db; border-radius: 10px; font-size: 14px; background: #fff; }
+  button { padding: 8px 12px; border: 1px solid #d1d6db; border-radius: 10px; background: #fff; font-size: 13px; cursor: pointer; }
+  button.on { background: #191f28; color: #fff; border-color: #191f28; }
+  table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; font-size: 13px; }
+  th, td { padding: 9px 10px; border-bottom: 1px solid #edf0f3; text-align: left; vertical-align: top; }
+  th { background: #f2f4f6; font-weight: 600; position: sticky; top: 0; }
+  .b { display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 600; }
+  .done { background: #e8f5e9; color: #2e7d32; }
+  .skip { background: #f2f4f6; color: #6b7684; }
+  .direct { background: #e3f2fd; color: #1565c0; }
+  a { color: #1565c0; text-decoration: none; word-break: break-all; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>중복 대조 리스트</h1>
+  <div class="meta" id="meta">업데이트: 2026-12-27 01:24 KST · 총 6530건 (진행 869 · 완료 1374 · 패스 4287) · AI용 JSON: <a href="dup-list.json">dup-list.json</a></div>
+  <div class="bar">
+    <input id="q" placeholder="번호, 제목, URL 검색...">
+    <button data-st="all" class="on">전체</button>
+    <button data-st="direct">진행</button>
+    <button data-st="done">완료</button>
+    <button data-st="skip">패스</button>
+  </div>
+  <table>
+    <thead><tr><th style="width:62px">번호</th><th style="width:58px">상태</th><th style="width:90px">마감</th><th>제목 / 링크</th></tr></thead>
+    <tbody id="tb"></tbody>
+  </table>
+</div>
+<script>
+let DATA = [], ST = 'all';
+const tb = document.getElementById('tb'), q = document.getElementById('q');
+const lbl = {done:'완료', skip:'패스', direct:'진행'};
+function esc(s){return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function render(){
+  const kw = q.value.trim().toLowerCase();
+  const out = [];
+  for(const r of DATA){
+    if(ST !== 'all' && r.st !== ST) continue;
+    if(kw && !(`${r.no} ${r.title} ${r.url}`.toLowerCase().includes(kw))) continue;
+    out.push(`<tr><td>#${r.no}</td><td><span class="b ${r.st}">${lbl[r.st]||r.st}</span></td><td>${esc(r.end)}</td><td>${esc(r.title)}${r.url?`<br><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.url)}</a>`:''}</td></tr>`);
+    if(out.length >= 300) break;
+  }
+  tb.innerHTML = out.join('') || '<tr><td colspan="4" style="color:#6b7684;text-align:center;padding:24px">결과 없음</td></tr>';
+}
+document.querySelectorAll('button[data-st]').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('button[data-st]').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); ST = b.dataset.st; render();
+});
+q.oninput = render;
+fetch('dup-list.json').then(r=>r.json()).then(d=>{ DATA = d.items || []; render(); });
+</script>
+</body>
+</html>
