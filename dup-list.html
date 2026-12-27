@@ -26,7 +26,7 @@
 <body>
 <div class="wrap">
   <h1>중복 대조 리스트</h1>
-  <div class="meta" id="meta">업데이트: 2026-12-28 07:58 KST · 총 6903건 (진행 1045 · 완료 1414 · 패스 4444) · AI용 JSON: <a href="dup-list.json">dup-list.json</a></div>
+  <div class="meta" id="meta">업데이트: 2026-12-28 07:59 KST · 총 6903건 (진행 1045 · 완료 1414 · 패스 4444) · AI용 JSON: <a href="dup-list.json">dup-list.json</a></div>
   <div class="bar">
     <input id="q" placeholder="번호, 제목, URL 검색...">
     <button data-st="all" class="on">전체</button>
@@ -60,7 +60,16 @@ document.querySelectorAll('button[data-st]').forEach(b=>b.onclick=()=>{
   b.classList.add('on'); ST = b.dataset.st; render();
 });
 q.oninput = render;
-fetch('dup-list.json').then(r=>r.json()).then(d=>{ DATA = d.items || []; render(); });
+function load(){
+  fetch('dup-list.json?t=' + Date.now(), {cache:'no-store'}).then(r=>r.json()).then(d=>{
+    DATA = d.items || [];
+    const m = document.getElementById('meta');
+    if(m && d.updated_at) m.innerHTML = `업데이트: ${d.updated_at} · 총 ${d.total}건 (진행 ${(d.counts||{}).direct||0} · 완료 ${(d.counts||{}).done||0} · 패스 ${(d.counts||{}).skip||0}) · AI용 JSON: <a href="dup-list.json">dup-list.json</a> · 60초마다 자동 새로고침`;
+    render();
+  }).catch(()=>{});
+}
+load();
+setInterval(load, 60000);
 </script>
 </body>
 </html>
